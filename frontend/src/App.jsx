@@ -62,32 +62,58 @@ class ErrorBoundary extends Component {
       return (
         <div
           style={{
-            padding: '40px',
-            textAlign: 'center',
-            fontFamily: 'sans-serif',
+            minHeight: '100vh',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '24px',
+            background: '#F7F5F0',
+            fontFamily: '"Barlow", system-ui, sans-serif',
           }}
         >
-          <h2>Algo salio mal</h2>
-          <p style={{ color: '#6b7280', marginBottom: '20px' }}>
-            Ocurrio un error inesperado. La sesion y datos no se perdieron.
-          </p>
-          <button
-            onClick={() => {
-              this.setState({ hasError: false, error: null });
-              window.location.reload();
-            }}
+          <div
             style={{
-              padding: '10px 24px',
-              background: '#2563eb',
-              color: '#fff',
-              border: 'none',
-              borderRadius: '8px',
-              cursor: 'pointer',
-              fontSize: '14px',
+              background: '#FFFFFF',
+              border: '1px solid #E6E2D8',
+              borderRadius: '12px',
+              padding: '32px',
+              maxWidth: '420px',
+              width: '100%',
+              textAlign: 'center',
             }}
           >
-            Recargar pagina
-          </button>
+            <h2
+              style={{
+                fontFamily: '"Gilda Display", Georgia, serif',
+                fontSize: '24px',
+                color: '#1C1F1D',
+                marginBottom: '8px',
+              }}
+            >
+              Algo salió mal
+            </h2>
+            <p style={{ color: '#5E645F', fontSize: '14px', marginBottom: '20px' }}>
+              Ocurrió un error inesperado. Tu sesión y los datos del hotel están a salvo.
+            </p>
+            <button
+              onClick={() => {
+                this.setState({ hasError: false, error: null });
+                window.location.reload();
+              }}
+              style={{
+                padding: '10px 22px',
+                background: '#1F3D2B',
+                color: '#fff',
+                border: 'none',
+                borderRadius: '8px',
+                cursor: 'pointer',
+                fontSize: '14px',
+                fontWeight: 600,
+              }}
+            >
+              Recargar página
+            </button>
+          </div>
         </div>
       );
     }
@@ -112,13 +138,36 @@ function LoadingFallback() {
         justifyContent: 'center',
         alignItems: 'center',
         minHeight: '100vh',
-        fontSize: '18px',
-        color: '#6b7280',
+        background: '#F7F5F0',
+        color: '#5E645F',
+        fontFamily: '"Barlow", system-ui, sans-serif',
       }}
     >
       <div style={{ textAlign: 'center' }}>
-        <div style={{ fontSize: '32px', marginBottom: '12px' }}>🌿</div>
-        Cargando...
+        <div
+          style={{
+            width: '28px',
+            height: '28px',
+            margin: '0 auto 14px',
+            border: '2px solid #DDD8CD',
+            borderTopColor: '#1F3D2B',
+            borderRadius: '50%',
+            animation: 'spin 0.8s linear infinite',
+          }}
+        />
+        <div
+          style={{
+            fontFamily: '"Gilda Display", Georgia, serif',
+            fontSize: '20px',
+            color: '#1C1F1D',
+            marginBottom: '4px',
+          }}
+        >
+          El Bosque
+        </div>
+        <span style={{ fontSize: '13px', letterSpacing: '0.04em' }}>
+          Cargando espacio de trabajo...
+        </span>
       </div>
     </div>
   );
@@ -203,21 +252,22 @@ export default function App() {
           toastOptions={{
             duration: 4000,
             style: {
-              background: '#363636',
-              color: '#fff',
+              background: '#1C241E',
+              color: '#F7F5F0',
+              border: '1px solid #2F3E34',
               borderRadius: '8px',
               padding: '12px 16px',
             },
             success: {
               iconTheme: {
-                primary: '#22c55e',
-                secondary: '#fff',
+                primary: '#4E8B63',
+                secondary: '#F7F5F0',
               },
             },
             error: {
               iconTheme: {
-                primary: '#ef4444',
-                secondary: '#fff',
+                primary: '#DC2626',
+                secondary: '#F7F5F0',
               },
             },
           }}
@@ -232,34 +282,41 @@ export default function App() {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              background: 'rgba(0,0,0,0.5)',
-              fontFamily: 'sans-serif',
+              background: 'rgba(20, 23, 21, 0.55)',
+              fontFamily: '"Barlow", system-ui, sans-serif',
             }}
           >
             <div
               style={{
-                background: '#fff',
+                background: '#FFFFFF',
+                border: '1px solid #E6E2D8',
                 borderRadius: '12px',
-                padding: '24px',
+                padding: '28px',
                 maxWidth: '400px',
                 width: '90%',
-                boxShadow: '0 20px 60px rgba(0,0,0,0.3)',
+                boxShadow: '0 20px 40px rgba(20, 23, 21, 0.18)',
               }}
             >
               <h3
-                style={{ margin: '0 0 8px', fontSize: '18px', color: '#111' }}
+                style={{
+                  margin: '0 0 8px',
+                  fontSize: '20px',
+                  fontFamily: '"Gilda Display", Georgia, serif',
+                  color: '#1C1F1D',
+                }}
               >
-                Sesion expirada
+                Sesión expirada
               </h3>
               <p
                 style={{
                   margin: '0 0 20px',
                   fontSize: '14px',
-                  color: '#6b7280',
+                  color: '#5E645F',
+                  lineHeight: 1.5,
                 }}
               >
-                Tu sesion ha expirado por inactividad. Los datos no guardados se
-                perderan.
+                Tu sesión expiró por inactividad. Puedes renovarla para continuar
+                trabajando sin perder cambios.
               </p>
               <div
                 style={{
@@ -273,14 +330,15 @@ export default function App() {
                   style={{
                     padding: '8px 16px',
                     borderRadius: '8px',
-                    border: '1px solid #d1d5db',
-                    background: '#fff',
-                    color: '#374151',
+                    border: '1px solid #DDD8CD',
+                    background: '#FFFFFF',
+                    color: '#474D49',
                     cursor: 'pointer',
                     fontSize: '14px',
+                    fontWeight: 500,
                   }}
                 >
-                  Cerrar sesion
+                  Cerrar sesión
                 </button>
                 <button
                   onClick={handleKeepSession}
@@ -288,20 +346,21 @@ export default function App() {
                     padding: '8px 16px',
                     borderRadius: '8px',
                     border: 'none',
-                    background: '#2563eb',
-                    color: '#fff',
+                    background: '#1F3D2B',
+                    color: '#FFFFFF',
                     cursor: 'pointer',
                     fontSize: '14px',
+                    fontWeight: 600,
                   }}
                 >
-                  Mantener sesion
+                  Mantener sesión
                 </button>
               </div>
             </div>
           </div>
         )}
 
-        {false && <CybersecurityPanel />}
+        {import.meta.env.VITE_SHOW_CYBERSECURITY_PANEL === 'true' && <CybersecurityPanel />}
 
         <Suspense fallback={<LoadingFallback />}>
           <Routes>

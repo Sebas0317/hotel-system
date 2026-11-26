@@ -59,8 +59,8 @@
 }
 body {
   font-family: "Barlow", "Segoe UI", system-ui, -apple-system, sans-serif;
-  background: #f0f2f8;
-  color: #1e2533;
+  background: #f7f5f0;
+  color: #1c1f1d;
 }
 #root {
   min-height: 100svh;
@@ -809,21 +809,20 @@ input[type="number"] {
   min-height: 100svh;
   display: flex;
   flex-direction: column;
-  background: #f0f2f8;
+  background: #f7f5f0;
 }
 
 .topbar {
   background: #fff;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid #e6e2d8;
   padding: 0 24px;
-  height: 58px;
+  height: 60px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   position: sticky;
   top: 0;
   z-index: 100;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
 }
 
 .topbar-left {
@@ -1193,8 +1192,8 @@ input[type="number"] {
 
 .rdp-checkout-btn {
   width: 100%;
-  padding: 14px;
-  background: #5a8f6b;
+  padding: 13px 16px;
+  background: #1f3d2b;
   color: #fff;
   font-weight: 600;
   border-radius: 8px;
@@ -1202,11 +1201,11 @@ input[type="number"] {
   cursor: pointer;
   transition: background 0.2s;
   margin-top: 20px;
-  font-size: 16px;
+  font-size: 15px;
 }
 
 .rdp-checkout-btn:hover {
-  background: #4a7c59;
+  background: #162c1f;
 }
 
 .rdp-checkout-btn:disabled {

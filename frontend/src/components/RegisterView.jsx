@@ -8,18 +8,18 @@ export default function RegisterView() {
 
   return (
     <>
-      <div className="bg-white/90 backdrop-blur-sm rounded-xl shadow-md border border-gray-200/60 overflow-hidden hover:shadow-lg transition-shadow duration-300 mb-6">
-        <div className="px-5 py-4 border-b border-gray-100/60 flex items-center justify-between">
+      <div className="bg-white rounded-xl border border-[#E6E2D8] shadow-[0_1px_2px_rgba(24,24,21,0.04)] overflow-hidden mb-6">
+        <div className="px-5 py-4 flex items-center justify-between">
           <div>
-            <h2 className="text-lg font-bold text-gray-900">
-              Nueva Reserva / Check-in
+            <h2 className="font-primary text-xl text-[#1C1F1D]">
+              Nueva Reserva y Check-in
             </h2>
-            <p className="text-xs text-gray-500 mt-0.5">
-              Registrar huesped y asignar habitacion
+            <p className="text-xs text-[#5E645F] mt-0.5">
+              Registrar huésped titular, acompañantes y asignar habitación
             </p>
           </div>
-          <div className="flex items-center gap-3">
-            <Building2 className="w-6 h-6 text-green-600" />
+          <div className="flex items-center gap-2.5 text-[#1F3D2B]">
+            <Building2 className="w-5 h-5" />
             <HotelTitle variant="inline" />
           </div>
         </div>

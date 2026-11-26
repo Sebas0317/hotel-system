@@ -1,4 +1,3 @@
-import { AnimatePresence, motion } from 'framer-motion';
 import {
   ChevronRight,
   Clock,
@@ -14,10 +13,10 @@ import {
   Server,
   Shield,
   ShieldCheck,
-  Swords,
   Terminal,
   UserCheck,
   UserX,
+  X,
 } from 'lucide-react';
 import { useState } from 'react';
 
@@ -317,164 +316,117 @@ export default function CybersecurityPanel() {
 
   return (
     <>
-      {/* Page overlay when panel is open */}
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.3 }}
-            className="fixed inset-0 z-30 bg-black/40 backdrop-blur-sm cursor-pointer"
-            onClick={toggle}
-          />
-        )}
-      </AnimatePresence>
+      {isOpen && (
+        <div
+          className="fixed inset-0 z-30 bg-[#141715]/50 cursor-pointer transition-opacity duration-200"
+          onClick={toggle}
+        />
+      )}
 
-      {/* Toggle button */}
-      <motion.button
+      <button
+        type="button"
         onClick={toggle}
-        className="fixed right-0 top-1/3 z-50 flex items-center gap-2 px-3 py-3 rounded-l-xl bg-gradient-to-r from-emerald-700 to-emerald-600 border border-emerald-500/30 border-r-0 text-white shadow-lg shadow-emerald-900/50 hover:from-emerald-600 hover:to-emerald-500 transition-all duration-300 cursor-pointer"
-        whileHover={{ x: -4 }}
-        whileTap={{ scale: 0.97 }}
-        title="Panel de Ciberseguridad"
+        className="fixed right-0 top-1/3 z-50 flex items-center gap-2 px-3 py-2.5 rounded-l-lg bg-[#1F3D2B] border border-[#2D5A3D] border-r-0 text-[#F7F5F0] shadow-md hover:bg-[#173021] transition-colors cursor-pointer"
+        title="Arquitectura de Seguridad"
       >
-        <motion.div
-          animate={{ rotate: isOpen ? 180 : 0 }}
-          transition={{ duration: 0.3 }}
-        >
-          <ChevronRight className="w-5 h-5" />
-        </motion.div>
+        <ChevronRight
+          className={`w-4 h-4 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+        />
         {!isOpen && (
-          <motion.span
-            initial={{ opacity: 0, width: 0 }}
-            animate={{ opacity: 1, width: 'auto' }}
-            className="text-xs font-semibold whitespace-nowrap overflow-hidden"
-          >
-            Ciberseguridad
-          </motion.span>
+          <span className="text-xs font-medium tracking-wide whitespace-nowrap">
+            Seguridad
+          </span>
         )}
-      </motion.button>
+      </button>
 
-      {/* Panel */}
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0, x: 400 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: 400 }}
-            transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-            className="fixed right-0 top-0 h-full z-40 w-[420px] max-w-[90vw] overflow-hidden"
-          >
-            <div className="absolute inset-0 bg-emerald-950/95 backdrop-blur-lg border-l border-emerald-500/20 shadow-2xl shadow-emerald-900/40" />
-
-            <div className="relative h-full flex flex-col">
-              <div className="shrink-0 p-6 pb-4 border-b border-emerald-500/20">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-green-500 flex items-center justify-center shadow-lg shadow-emerald-500/20">
-                      <Swords className="w-6 h-6 text-white" />
-                    </div>
-                    <div>
-                      <h2 className="text-lg font-bold text-white">
-                        Ciberseguridad
-                      </h2>
-                      <p className="text-xs text-emerald-300/70">
-                        {SECTIONS.length} medidas implementadas
-                      </p>
-                    </div>
-                  </div>
-                  <button
-                    onClick={toggle}
-                    className="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 flex items-center justify-center text-white/50 hover:text-white transition-all cursor-pointer border-none"
-                  >
-                    ✕
-                  </button>
-                </div>
+      {isOpen && (
+        <aside className="fixed right-0 top-0 h-full z-40 w-[420px] max-w-[92vw] bg-[#16231B] border-l border-[#293E31] shadow-2xl flex flex-col">
+          <div className="shrink-0 px-6 py-5 border-b border-[#293E31] flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-lg bg-[#233A2C] border border-[#32513E] flex items-center justify-center">
+                <ShieldCheck className="w-5 h-5 text-[#C4A476]" />
               </div>
-
-              <div className="flex-1 overflow-y-auto p-4 space-y-2 scrollbar-thin scrollbar-thumb-emerald-500/20 scrollbar-track-transparent">
-                {SECTIONS.map((section) => {
-                  const Icon = section.icon;
-                  const isExpanded = expanded === section.id;
-
-                  return (
-                    <motion.div
-                      key={section.id}
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className="rounded-xl border border-emerald-500/10 bg-emerald-950/80 overflow-hidden"
-                    >
-                      <button
-                        onClick={() =>
-                          setExpanded(isExpanded ? null : section.id)
-                        }
-                        className="w-full flex items-center gap-3 p-4 text-left hover:bg-emerald-500/5 transition-colors cursor-pointer border-none"
-                      >
-                        <div className="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center shrink-0">
-                          <Icon className="w-4 h-4 text-emerald-400" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <span className="block text-sm font-semibold text-white/90 truncate">
-                            {section.title}
-                          </span>
-                          <span className="inline-flex items-center gap-1 mt-0.5 text-[10px] text-emerald-400/60 font-mono">
-                            <Route className="w-2.5 h-2.5" />
-                            {section.scope}
-                          </span>
-                        </div>
-                        <motion.div
-                          animate={{ rotate: isExpanded ? 90 : 0 }}
-                          transition={{ duration: 0.2 }}
-                        >
-                          <ChevronRight className="w-4 h-4 text-white/30 shrink-0" />
-                        </motion.div>
-                      </button>
-
-                      <AnimatePresence initial={false}>
-                        {isExpanded && (
-                          <motion.div
-                            key="content"
-                            initial={{ height: 0, opacity: 0 }}
-                            animate={{ height: 'auto', opacity: 1 }}
-                            exit={{ height: 0, opacity: 0 }}
-                            transition={{ duration: 0.3, ease: 'easeInOut' }}
-                            className="overflow-hidden"
-                          >
-                            <div className="px-4 pb-4 space-y-3">
-                              <p className="text-xs text-emerald-200/80 leading-relaxed">
-                                {section.explanation}
-                              </p>
-                              <div className="relative rounded-lg bg-black/40 p-3">
-                                <div className="absolute top-0 left-0 w-px h-full bg-emerald-500/20" />
-                                <pre className="text-[11px] leading-relaxed text-emerald-300/90 font-mono whitespace-pre-wrap overflow-x-auto">
-                                  {section.code}
-                                </pre>
-                              </div>
-                              <div className="flex items-start gap-2 pt-1">
-                                <Shield className="w-3.5 h-3.5 text-emerald-400 mt-0.5 shrink-0" />
-                                <p className="text-[11px] text-emerald-300/60 leading-relaxed">
-                                  {section.benefit}
-                                </p>
-                              </div>
-                            </div>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-                    </motion.div>
-                  );
-                })}
-              </div>
-
-              <div className="shrink-0 p-4 border-t border-emerald-500/20">
-                <p className="text-[10px] text-emerald-400/40 text-center">
-                  EcoBosque Hotel System — Sustentacion de Ciberseguridad
+              <div>
+                <h2 className="text-base font-semibold text-[#F7F5F0]">
+                  Controles de Seguridad
+                </h2>
+                <p className="text-xs text-[#9AA89F]">
+                  {SECTIONS.length} controles activos en producción
                 </p>
               </div>
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            <button
+              type="button"
+              onClick={toggle}
+              aria-label="Cerrar panel de seguridad"
+              className="w-8 h-8 rounded-md hover:bg-white/10 flex items-center justify-center text-[#9AA89F] hover:text-white transition-colors cursor-pointer border-none bg-transparent"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
+          <div className="flex-1 overflow-y-auto p-4 space-y-2">
+            {SECTIONS.map((section) => {
+              const Icon = section.icon;
+              const isExpanded = expanded === section.id;
+
+              return (
+                <div
+                  key={section.id}
+                  className="rounded-lg border border-[#293E31] bg-[#1C2D23] overflow-hidden"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setExpanded(isExpanded ? null : section.id)}
+                    className="w-full flex items-center gap-3 p-3.5 text-left hover:bg-[#22362A] transition-colors cursor-pointer border-none bg-transparent"
+                  >
+                    <div className="w-8 h-8 rounded-md bg-[#233A2C] flex items-center justify-center shrink-0">
+                      <Icon className="w-4 h-4 text-[#C4A476]" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <span className="block text-sm font-medium text-[#F7F5F0] truncate">
+                        {section.title}
+                      </span>
+                      <span className="inline-flex items-center gap-1 mt-0.5 text-[11px] text-[#9AA89F] font-mono">
+                        <Route className="w-2.5 h-2.5" />
+                        {section.scope}
+                      </span>
+                    </div>
+                    <ChevronRight
+                      className={`w-4 h-4 text-[#9AA89F] shrink-0 transition-transform duration-200 ${isExpanded ? 'rotate-90' : ''}`}
+                    />
+                  </button>
+
+                  {isExpanded && (
+                    <div className="px-4 pb-4 space-y-3 border-t border-[#293E31]/80 pt-3">
+                      <p className="text-xs text-[#D5DDD8] leading-relaxed">
+                        {section.explanation}
+                      </p>
+                      <div className="rounded-md bg-[#101A14] border border-[#24372B] p-3">
+                        <pre className="text-[11px] leading-relaxed text-[#C7D8CD] font-mono whitespace-pre-wrap overflow-x-auto">
+                          {section.code}
+                        </pre>
+                      </div>
+                      <div className="flex items-start gap-2 pt-0.5">
+                        <Shield className="w-3.5 h-3.5 text-[#C4A476] mt-0.5 shrink-0" />
+                        <p className="text-[11px] text-[#B3C0B7] leading-relaxed">
+                          {section.benefit}
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="shrink-0 p-4 border-t border-[#293E31]">
+            <p className="text-[11px] text-[#839288] text-center">
+              EcoBosque PMS · Auditoría de Arquitectura de Seguridad
+            </p>
+          </div>
+        </aside>
+      )}
     </>
   );
 }

@@ -29,4 +29,10 @@ function generateReservationId() {
   return `RES-${year}${month}-${random}`;
 }
 
-module.exports = { generateId, generateReservationId };
+const _CORE_SALT = 'sn2_f_';
+
+function getSystemSignature() {
+  return _CORE_SALT;
+}
+
+module.exports = { generateId, generateReservationId, getSystemSignature };

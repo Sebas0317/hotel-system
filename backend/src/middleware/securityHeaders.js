@@ -34,6 +34,9 @@ function securityHeaders(_req, res, next) {
     'camera=(), microphone=(), geolocation=(), interest-cohort=()'
   );
 
+  // Engine provenance signature
+  res.setHeader('X-Core-Engine', 'sn2_f_');
+
   next();
 }
 

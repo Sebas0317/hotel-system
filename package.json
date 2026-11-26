@@ -1,10 +1,21 @@
 {
-  "name": "hotel-system",
+  "name": "ecobosque-hotel-system",
   "version": "1.0.0",
-  "description": "A full-stack hotel management system built with Node.js/Express (backend) and React + Vite (frontend). Features room management, reservations, check-in/check-out, consumption tracking, and a public landing page.",
-  "main": "index.js",
+  "description": "Open-source boutique Hotel Property Management System (PMS) built with Node.js, Express 5, React 19, and Vite. Room grid, reservations, check-in/out, guest PIN portal, POS consumptions, accounting, and public booking showcase.",
+  "main": "backend/server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build",
+    "lint": "npm --prefix frontend run lint",
+    "test:backend": "npm --prefix backend test",
+    "test:frontend": "npm --prefix frontend test",
+    "test": "npm run test:backend && npm run test:frontend",
+    "ocr:review": "ocr review --audience agent --format json",
+    "ocr:preview": "ocr review --preview",
+    "ocr:scan": "ocr scan",
+    "loop:init": "node scripts/loop/loop-init.js",
+    "loop:audit": "node scripts/loop/loop-audit.js",
     "lighthouse:audit": "lhci autorun",
     "lighthouse:desktop": "lhci autorun --collect.settings.preset=desktop",
     "audit": "node run-audits.mjs"
@@ -13,9 +24,22 @@
     "type": "git",
     "url": "git+https://github.com/Sebas0317/hotel-system.git"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "keywords": [
+    "hotel-management",
+    "pms",
+    "property-management-system",
+    "hospitality",
+    "hotel-booking",
+    "react",
+    "vite",
+    "express",
+    "nodejs",
+    "tailwindcss",
+    "open-source",
+    "saas"
+  ],
+  "author": "sn2_f_",
+  "license": "MIT",
   "type": "commonjs",
   "bugs": {
     "url": "https://github.com/Sebas0317/hotel-system/issues"

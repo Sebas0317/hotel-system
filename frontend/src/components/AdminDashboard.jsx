@@ -31,26 +31,31 @@ import {
 } from 'recharts';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/Card';
 
-// ── Theme colors ──
+// ── Harmonized Boutique Editorial Palette ──
 const COLORS = [
-  '#22c55e',
-  '#3b82f6',
-  '#f59e0b',
-  '#8b5cf6',
-  '#ef4444',
-  '#06b6d4',
+  '#1F3D2B',
+  '#9A7443',
+  '#3B6285',
+  '#6B8E6B',
+  '#A0522D',
+  '#8B8378',
 ];
 const ROOM_COLORS = {
-  'Suite Bosque': '#22c55e',
-  'Suite Sunset': '#f59e0b',
-  'Suite Edén': '#8b5cf6',
-  'Habitación Pareja': '#3b82f6',
-  'Habitación Doble Estándar': '#06b6d4',
-  'Habitación Cuádruple Estándar': '#ef4444',
-  'Cabaña Familiar en Bote': '#ec4899',
+  'Suite Bosque': '#1F3D2B',
+  'Suite Sunset': '#9A7443',
+  'Suite Edén': '#5B7FA3',
+  'Habitación Pareja': '#6B8E6B',
+  'Habitación Doble Estándar': '#7A6A53',
+  'Habitación Cuádruple Estándar': '#A0522D',
+  'Cabaña Familiar en Bote': '#4A6B5D',
 };
 
-const formatCOP = (v) => (v ? `$${Number(v).toLocaleString('es-CO')}` : '$0');
+const formatCOP = (v) =>
+  new Intl.NumberFormat('es-CO', {
+    style: 'currency',
+    currency: 'COP',
+    maximumFractionDigits: 0,
+  }).format(Number(v) || 0);
 const formatPct = (v) => `${v}%`;
 
 // ── Month label helper ──
@@ -201,49 +206,49 @@ function StatCards({ stats }) {
       label: 'Total Habitaciones',
       value: stats.total,
       icon: Building2,
-      color: 'text-gray-600',
+      color: 'text-[#1C1F1D]',
     },
     {
-      label: 'Ocupación',
+      label: 'Ocupación Actual',
       value: `${stats.ocupacionPct}%`,
       icon: TrendingUp,
-      color: 'text-green-600',
+      color: 'text-[#1F3D2B]',
     },
     {
       label: 'Disponibles',
       value: stats.disponibles,
       icon: CheckCircle,
-      color: 'text-blue-600',
+      color: 'text-[#2D5A3D]',
     },
     {
-      label: 'Revenue Estimado',
+      label: 'Ingresos Estimados',
       value: formatCOP(stats.revenue),
       icon: DollarSign,
-      color: 'text-yellow-600',
+      color: 'text-[#9A7443]',
     },
     {
       label: 'Ocupadas',
       value: stats.ocupadas,
       icon: CircleDot,
-      color: 'text-orange-600',
+      color: 'text-[#B8860B]',
     },
     {
       label: 'Reservadas',
       value: stats.reservadas,
       icon: Calendar,
-      color: 'text-purple-600',
+      color: 'text-[#3B6285]',
     },
     {
       label: 'En Limpieza',
       value: stats.limpieza,
       icon: Sparkles,
-      color: 'text-pink-600',
+      color: 'text-[#6B8E6B]',
     },
     {
       label: 'Mantenimiento',
       value: stats.mantenimiento,
       icon: Wrench,
-      color: 'text-red-600',
+      color: 'text-[#A0522D]',
     },
   ];
 
@@ -254,10 +259,18 @@ function StatCards({ stats }) {
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-500">{c.label}</p>
-                <p className={`text-2xl font-bold ${c.color}`}>{c.value}</p>
+                <p className="text-xs uppercase tracking-wider text-[#7A807B] font-medium">
+                  {c.label}
+                </p>
+                <p
+                  className={`text-2xl font-bold mt-1 tabular-nums ${c.color}`}
+                >
+                  {c.value}
+                </p>
               </div>
-              <c.icon className="w-6 h-6 text-gray-400" />
+              <div className="w-9 h-9 rounded-lg bg-[#F7F5F0] border border-[#EFECE4] flex items-center justify-center shrink-0">
+                <c.icon className="w-4 h-4 text-[#5E645F]" />
+              </div>
             </div>
           </CardContent>
         </Card>
@@ -285,22 +298,22 @@ function OccupancyAreaChart({ data, onBarClick }) {
           <AreaChart data={data}>
             <defs>
               <linearGradient id="colorOcup" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#22c55e" stopOpacity={0.3} />
-                <stop offset="95%" stopColor="#22c55e" stopOpacity={0} />
+                <stop offset="5%" stopColor="#1F3D2B" stopOpacity={0.22} />
+                <stop offset="95%" stopColor="#1F3D2B" stopOpacity={0} />
               </linearGradient>
             </defs>
-            <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-            <XAxis dataKey="mes" stroke="#6b7280" fontSize={12} />
-            <YAxis stroke="#6b7280" fontSize={12} tickFormatter={formatPct} />
+            <CartesianGrid strokeDasharray="3 3" stroke="#EFECE4" />
+            <XAxis dataKey="mes" stroke="#7A807B" fontSize={12} />
+            <YAxis stroke="#7A807B" fontSize={12} tickFormatter={formatPct} />
             <Tooltip formatter={(v) => `${v}%`} />
             <Area
               type="monotone"
               dataKey="ocupacion"
-              stroke="#22c55e"
-              strokeWidth={3}
+              stroke="#1F3D2B"
+              strokeWidth={2.5}
               fill="url(#colorOcup)"
-              dot={{ r: 4, fill: '#22c55e', cursor: 'pointer' }}
-              activeDot={{ r: 6 }}
+              dot={{ r: 3.5, fill: '#1F3D2B', cursor: 'pointer' }}
+              activeDot={{ r: 5 }}
               onClick={(d) => {
                 if (d?.mes) {
                   if (activeMonth === d.mes) {
@@ -356,38 +369,44 @@ function RevenueBarChart({ data, onBarClick }) {
     <Card>
       <CardHeader>
         <CardTitle>
-          <DollarSign className="w-4 h-4 inline mr-1" /> Revenue por Tipo de
-          Habitacion
+          <DollarSign className="w-4 h-4 inline mr-1 text-[#9A7443]" /> Ingresos
+          por Tipo de Habitación
         </CardTitle>
-        <p className="text-xs text-gray-500 font-normal mt-1">
-          Click en una barra para filtrar
+        <p className="text-xs text-[#7A807B] font-normal mt-1">
+          Click en una categoría para filtrar
         </p>
       </CardHeader>
       <CardContent>
+        {data.length === 0 ? (
+          <div className="h-[300px] flex items-center justify-center text-sm text-[#7A807B]">
+            Sin ingresos de habitaciones ocupadas para este filtro
+          </div>
+        ) : (
         <ResponsiveContainer width="100%" height={300}>
           <BarChart data={data}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+            <CartesianGrid strokeDasharray="3 3" stroke="#EFECE4" />
             <XAxis
               dataKey="tipo"
-              stroke="#6b7280"
+              stroke="#7A807B"
               fontSize={11}
               angle={-20}
               textAnchor="end"
               height={60}
             />
-            <YAxis stroke="#6b7280" fontSize={12} tickFormatter={formatCOP} />
+            <YAxis stroke="#7A807B" fontSize={12} tickFormatter={formatCOP} />
             <Tooltip
               formatter={(v) => formatCOP(v)}
-              cursor={{ fill: 'rgba(0,0,0,0.05)' }}
+              cursor={{ fill: 'rgba(31,61,43,0.05)' }}
             />
             <Bar
               dataKey="revenue"
-              radius={[6, 6, 0, 0]}
-              fill="#3b82f6"
+              radius={[5, 5, 0, 0]}
+              fill="#9A7443"
               cursor="pointer"
             />
           </BarChart>
         </ResponsiveContainer>
+        )}
         {/* Clickable legend below chart */}
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-3">
           {data.map((d, i) => {
@@ -432,12 +451,12 @@ function StatusDonut({ data, onBarClick }) {
   const [activeStatus, setActiveStatus] = useState(null);
   const total = data.reduce((s, d) => s + d.value, 0);
   const COLORS_MAP = {
-    disponible: '#22c55e',
-    ocupada: '#f97316',
-    reservada: '#3b82f6',
-    limpieza: '#a855f7',
-    mantenimiento: '#ef4444',
-    fuera_servicio: '#6b7280',
+    disponible: '#2D5A3D',
+    ocupada: '#B8860B',
+    reservada: '#3B6285',
+    limpieza: '#6B8E6B',
+    mantenimiento: '#A0522D',
+    fuera_servicio: '#8B8378',
   };
 
   const handleSliceClick = (entry) => {
@@ -530,6 +549,11 @@ function ConsumosPieChart({ data, onBarClick }) {
         </p>
       </CardHeader>
       <CardContent className="flex flex-col items-center">
+        {data.length === 0 ? (
+          <div className="h-[280px] flex items-center justify-center text-sm text-[#7A807B]">
+            Sin consumos activos registrados en habitaciones
+          </div>
+        ) : (
         <ResponsiveContainer width="100%" height={280}>
           <PieChart>
             <Pie
@@ -563,6 +587,7 @@ function ConsumosPieChart({ data, onBarClick }) {
             <Tooltip formatter={(v) => formatCOP(v)} />
           </PieChart>
         </ResponsiveContainer>
+        )}
         {/* Clickable legend */}
         <div className="grid grid-cols-2 gap-2 w-full mt-2">
           {data.map((d, i) => {
@@ -694,7 +719,7 @@ export function AdminDashboard({ rooms = [], consumos = [] }) {
     }));
   }, [stats.ocupacionPct]);
 
-  // Revenue by room type (from filtered rooms)
+  // Revenue by room type (from filtered rooms — real data only)
   const revenueByType = useMemo(() => {
     const map = {};
     filteredRooms
@@ -703,16 +728,7 @@ export function AdminDashboard({ rooms = [], consumos = [] }) {
         if (!map[r.tipo]) map[r.tipo] = { tipo: r.tipo, revenue: 0 };
         map[r.tipo].revenue += r.tarifa || 0;
       });
-    const data = Object.values(map);
-    if (data.length === 0) {
-      // Fallback sample data
-      return [
-        { tipo: 'Suite Bosque', revenue: 350000 },
-        { tipo: 'Pareja', revenue: 180000 },
-        { tipo: 'Doble', revenue: 160000 },
-      ];
-    }
-    return data.sort((a, b) => b.revenue - a.revenue);
+    return Object.values(map).sort((a, b) => b.revenue - a.revenue);
   }, [filteredRooms]);
 
   // Status data for donut
@@ -724,21 +740,15 @@ export function AdminDashboard({ rooms = [], consumos = [] }) {
     return Object.entries(map).map(([name, value]) => ({ name, value }));
   }, [filteredRooms]);
 
-  // Consumption data
+  // Consumption data (real active consumos only — no fabricated fallback figures)
   const consumosData = useMemo(() => {
-    if (consumos.length > 0) {
-      const map = {};
-      consumos.forEach((c) => {
-        map[c.categoria] = (map[c.categoria] || 0) + c.precio;
-      });
-      return Object.entries(map).map(([name, value]) => ({ name, value }));
-    }
-    return [
-      { name: 'Restaurante', value: 4500000 },
-      { name: 'Bar', value: 2500000 },
-      { name: 'Servicios', value: 1500000 },
-      { name: 'Otros', value: 1500000 },
-    ];
+    if (consumos.length === 0) return [];
+    const map = {};
+    consumos.forEach((c) => {
+      const cat = c.categoria || 'Otros';
+      map[cat] = (map[cat] || 0) + (c.precio || 0);
+    });
+    return Object.entries(map).map(([name, value]) => ({ name, value }));
   }, [consumos]);
 
   const handleFilterFromChart = (filterKey, value) => {

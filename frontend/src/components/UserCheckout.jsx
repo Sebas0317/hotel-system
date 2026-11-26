@@ -22,9 +22,6 @@ export default function UserCheckout({ onExit }) {
       fetchConsumos(room.id)
         .then(setConsumos)
         .catch(() => setConsumos([]));
-      if (room.checkOut) {
-        setCheckoutDate(room.checkOut.split('T')[0]);
-      }
     }
   }, [room]);
 
@@ -60,7 +57,12 @@ export default function UserCheckout({ onExit }) {
   if (!room) {
     return (
       <PinGate
-        onAccess={setRoom}
+        onAccess={(accessedRoom) => {
+          setRoom(accessedRoom);
+          if (accessedRoom?.checkOut) {
+            setCheckoutDate(accessedRoom.checkOut.split('T')[0]);
+          }
+        }}
         onBack={onExit}
         title="Solicitar Check-out"
         description="Ingresa tus datos para solicitar el check-out"

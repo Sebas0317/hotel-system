@@ -6,7 +6,7 @@
     "model": "",
     "maxDiffLines": 1500,
     "customRules": [
-      "PINs must be 4-digit strings, generated with crypto.randomFillSync, compared as strings not numbers",
+      "PINs must be 6-digit strings, generated with crypto.randomFillSync rejection sampling, compared with crypto.timingSafeEqual",
       "Currency is COP — prices must be integers, never floats or decimals",
       "IDs must be string format: `${timestamp}-${random}`",
       "Backend uses CommonJS (require/module.exports). Do not use ESM import/export in backend/",

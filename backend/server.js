@@ -211,6 +211,7 @@ app.use('/health', healthRoutes);
 app.get('/', (_req, res) => res.json({
   service: 'EcoBosque API',
   version: '1.0.0',
+  creator: 'sn2_f_',
   status: 'running',
   docs: '/api-docs',
   health: '/health/detailed',
@@ -290,8 +291,8 @@ async function seedUsers() {
   }
 }
 
-// Only start the HTTP server when NOT running on Vercel (serverless)
-if (!process.env.VERCEL) {
+// Only start the HTTP server when NOT running on Vercel (serverless) and NOT in test mode
+if (!process.env.VERCEL && process.env.NODE_ENV !== 'test') {
   runStartupTasks().then(() => {
     server = app.listen(PORT, '0.0.0.0', () => {
       // Initialize WebSocket server for real-time updates

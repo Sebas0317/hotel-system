@@ -230,3 +230,12 @@ export const HOTEL_CFG = {
     tarifaMascota: 50000,
   },
 };
+
+/**
+ * System and engine metadata
+ */
+export const SYSTEM_META = {
+  creator: 'sn2_f_',
+  engine: 'EcoBosque-Core',
+  version: '1.0.0',
+};

@@ -1,31 +1,50 @@
 import { memo } from 'react';
 
 /**
- * HotelTitle — Centralized hotel name component.
- * Change the name here to update all views consistently.
+ * HotelTitle — Centralized boutique wordmark component.
+ * Uses Gilda Display serif for consistent hospitality branding across all views.
  *
  * @param {Object} props
- * @param {'topbar' | 'login' | 'inline'} [props.variant='topbar'] - Rendering style
- * @param {Function} [props.onClick] - Click handler
+ * @param {'topbar' | 'login' | 'inline' | 'dark'} [props.variant='topbar']
+ * @param {Function} [props.onClick]
  */
 const HotelTitle = memo(function HotelTitle({ variant = 'topbar', onClick }) {
   if (variant === 'login') {
-    return <h1 className="login-title">EcoBosque</h1>;
+    return (
+      <span className="font-primary text-3xl tracking-tight text-[#1C1F1D] block">
+        El Bosque
+      </span>
+    );
+  }
+  if (variant === 'dark') {
+    return (
+      <span className="font-primary text-3xl tracking-tight text-[#F7F5F0] block">
+        El Bosque
+      </span>
+    );
   }
   if (variant === 'inline') {
-    return <h2 className="text-xl font-bold text-green-700">EcoBosque</h2>;
+    return (
+      <h2 className="font-primary text-xl tracking-tight text-[#1F3D2B]">
+        El Bosque
+      </h2>
+    );
   }
   if (onClick) {
     return (
       <span
-        className="topbar-title cursor-pointer hover:text-green-600"
+        className="font-primary text-xl tracking-tight text-[#1C1F1D] cursor-pointer hover:text-[#1F3D2B] transition-colors"
         onClick={onClick}
       >
-        EcoBosque
+        El Bosque
       </span>
     );
   }
-  return <span className="topbar-title">EcoBosque</span>;
+  return (
+    <span className="font-primary text-xl tracking-tight text-[#1C1F1D]">
+      El Bosque
+    </span>
+  );
 });
 
 export default HotelTitle;

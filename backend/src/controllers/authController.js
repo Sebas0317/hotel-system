@@ -684,7 +684,7 @@ async function verificarCodigoRecuperacion(req, res) {
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'strict',
       maxAge: 5 * 60 * 1000,
-      path: '/api/auth/cambiar-contrasena',
+      path: '/',
     });
     return res.json({
       puedeCambiar: true,
@@ -778,6 +778,15 @@ async function cambiarContrasena(req, res) {
       action: 'password_change',
       detail: 'Contrasena propia cambiada exitosamente',
     });
+
+    if (resetToken) {
+      res.clearCookie('resetToken', {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'strict',
+        path: '/',
+      });
+    }
 
     return res.json({ mensaje: 'Contrasena cambiada exitosamente' });
   } catch (err) {

@@ -4,6 +4,7 @@
  * Room controllers - handles all room-related business logic
  * Async operations with non-blocking I/O
  */
+const crypto = require('node:crypto');
 const {
   getRooms,
   saveRooms,
@@ -12,6 +13,16 @@ const {
   getStateHistory,
   saveStateHistory,
 } = require('../data/jsonStore');
+
+function timingSafePinMatch(storedPin, providedPin) {
+  if (typeof storedPin !== 'string' || typeof providedPin !== 'string') {
+    return false;
+  }
+  const a = Buffer.from(storedPin, 'utf8');
+  const b = Buffer.from(providedPin, 'utf8');
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
+}
 const { getPrices } = require('../data/priceStore');
 const { generateId, generateReservationId } = require('../utils/idGenerator');
 const { generateRoomToken } = require('../middleware/roomAccess');
@@ -185,6 +196,7 @@ function getRoomStats(_req, res) {
         ocupadas: 0,
         limpieza: 0,
         mantenimiento: 0,
+        fuera_servicio: 0,
       };
       for (const r of rooms) {
         stats.total++;
@@ -240,7 +252,22 @@ function getReservaciones(_req, res) {
 
 async function checkIn(req, res) {
   try {
-    const { numero, huesped, tipo } = req.body;
+    const {
+      numero,
+      huesped,
+      tipo,
+      email,
+      telefono,
+      documento,
+      noches,
+      checkOut,
+      observaciones,
+      adultos,
+      ninos,
+      tieneMascota,
+      nombreMascota,
+      personasAdicionales,
+    } = req.body;
     if (!/^\d+$/.test(numero) || parseInt(numero, 10) <= 0) {
       return res.status(400).json({ error: 'Número de habitación inválido' });
     }
@@ -249,6 +276,19 @@ async function checkIn(req, res) {
     const prices = await getPrices();
     const tarifas = prices?.tarifas || {};
     const idx = rooms.findIndex((r) => r.numero === numero);
+
+    const parsedNoches = Math.max(1, Math.min(365, parseInt(noches, 10) || 1));
+    const optionalGuestFields = {
+      ...(email !== undefined ? { email: String(email).trim() || null } : {}),
+      ...(telefono !== undefined ? { telefono: String(telefono).trim() || null } : {}),
+      ...(documento !== undefined ? { documento: String(documento).trim() || null } : {}),
+      ...(observaciones !== undefined ? { observaciones: String(observaciones).trim() || null } : {}),
+      ...(adultos !== undefined ? { adultos: Math.max(1, parseInt(adultos, 10) || 1) } : {}),
+      ...(ninos !== undefined ? { ninos: Math.max(0, parseInt(ninos, 10) || 0) } : {}),
+      ...(tieneMascota !== undefined ? { tieneMascota: Boolean(tieneMascota) } : {}),
+      ...(nombreMascota !== undefined ? { nombreMascota: String(nombreMascota).trim() } : {}),
+      ...(Array.isArray(personasAdicionales) ? { personasAdicionales } : {}),
+    };
 
     if (idx !== -1 && rooms[idx].estado === 'ocupada') {
       return res.status(400).json({ error: 'Habitación ya está ocupada' });
@@ -261,10 +301,13 @@ async function checkIn(req, res) {
         tarifas[rooms[idx].tipo]?.precio || tarifas[tipo]?.precio || 200000;
       rooms[idx] = {
         ...rooms[idx],
+        ...optionalGuestFields,
         huesped,
         pin,
         estado: 'ocupada',
         checkIn: now,
+        ...(checkOut ? { checkOut } : {}),
+        ...(noches ? { noches: parsedNoches } : {}),
         tarifa: tarifaCheckIn,
       };
       await saveRooms(rooms);
@@ -290,17 +333,18 @@ async function checkIn(req, res) {
       }
       const roomTipo = tipo || rooms[idx].tipo;
       const tarifaCheckIn = tarifas[roomTipo]?.precio || 200000;
-      const checkOutDate = new Date(now);
-      checkOutDate.setDate(checkOutDate.getDate() + 1);
+      const defaultCheckOut = new Date(now);
+      defaultCheckOut.setDate(defaultCheckOut.getDate() + parsedNoches);
       rooms[idx] = {
         ...rooms[idx],
+        ...optionalGuestFields,
         huesped,
         tipo: roomTipo,
         pin,
         estado: 'ocupada',
         checkIn: now,
-        checkOut: checkOutDate.toISOString(),
-        noches: 1,
+        checkOut: checkOut || defaultCheckOut.toISOString(),
+        noches: parsedNoches,
         tarifa: tarifaCheckIn,
         reservationId: rooms[idx].reservationId || generateReservationId(),
       };
@@ -313,6 +357,8 @@ async function checkIn(req, res) {
 
     const roomTipo = tipo || 'estándar';
     const tarifaCheckIn = tarifas[roomTipo]?.precio || 200000;
+    const defaultCheckOut = new Date(now);
+    defaultCheckOut.setDate(defaultCheckOut.getDate() + parsedNoches);
     const nueva = {
       id: generateId(),
       numero,
@@ -324,8 +370,11 @@ async function checkIn(req, res) {
       pin,
       estado: 'ocupada',
       checkIn: now,
+      checkOut: checkOut || defaultCheckOut.toISOString(),
+      noches: parsedNoches,
       tarifa: tarifaCheckIn,
       reservationId: generateReservationId(),
+      ...optionalGuestFields,
     };
     rooms.push(nueva);
     await saveRooms(rooms);
@@ -341,7 +390,7 @@ async function checkIn(req, res) {
 
 async function reservar(req, res) {
   try {
-    const { huesped, telefono, email, noches } = req.body;
+    const { huesped, telefono, email, documento, noches } = req.body;
     if (!/^\d+$/.test(req.params.id) || parseInt(req.params.id, 10) <= 0) {
       return res.status(400).json({ error: 'ID de habitación inválido' });
     }
@@ -383,9 +432,10 @@ async function reservar(req, res) {
 
     rooms[idx] = {
       ...room,
-      huesped: huesped.trim(),
-      telefono: telefono?.trim() || null,
-      email: email?.trim() || null,
+      huesped: String(huesped).trim(),
+      telefono: typeof telefono === 'string' ? telefono.trim() || null : null,
+      email: typeof email === 'string' ? email.trim() || null : null,
+      documento: typeof documento === 'string' ? documento.trim() || null : null,
       pin: null,
       estado: 'reservada',
       checkIn: checkIn.toISOString(),
@@ -428,9 +478,9 @@ async function actualizarHuesped(req, res) {
       });
     }
 
-    if (huesped !== undefined) rooms[idx].huesped = huesped.trim() || null;
-    if (telefono !== undefined) rooms[idx].telefono = telefono.trim() || null;
-    if (email !== undefined) rooms[idx].email = email.trim() || null;
+    if (typeof huesped === 'string') rooms[idx].huesped = huesped.trim() || null;
+    if (typeof telefono === 'string') rooms[idx].telefono = telefono.trim() || null;
+    if (typeof email === 'string') rooms[idx].email = email.trim() || null;
 
     await saveRooms(rooms);
     broadcast('room:update', rooms[idx]);
@@ -566,7 +616,7 @@ async function validarPin(req, res) {
     const room = rooms.find(
       (r) =>
         String(r.numero) === String(numero) &&
-        r.pin === pin &&
+        timingSafePinMatch(r.pin, pin) &&
         r.estado === 'ocupada'
     );
 
@@ -618,7 +668,7 @@ async function checkout(req, res) {
     const prices = await getPrices();
     const tarifas = prices?.tarifas || {};
     const consumosHab = consumos.filter(
-      (c) => String(c.roomId) === String(room.id)
+      (c) => String(c.roomId) === String(room.id) && !c.archived
     );
     const totals = calcularCheckout({
       roomTipo: room.tipo,
@@ -628,7 +678,19 @@ async function checkout(req, res) {
       tarifas,
     });
 
-    const recibido = parseFloat(valorRecibido) || 0;
+    const parsedRecibido = Number(valorRecibido);
+    if (
+      valorRecibido !== undefined &&
+      valorRecibido !== '' &&
+      (!Number.isFinite(parsedRecibido) || parsedRecibido < 0)
+    ) {
+      return res
+        .status(400)
+        .json({ error: 'Valor recibido inválido. Debe ser un entero COP válido.' });
+    }
+    const recibido = Number.isFinite(parsedRecibido)
+      ? Math.round(parsedRecibido)
+      : 0;
 
     const fmt = (n) => n.toLocaleString('es-CO');
     if (metodoPago === 'efectivo' && recibido < totals.total) {

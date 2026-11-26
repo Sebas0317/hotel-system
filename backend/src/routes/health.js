@@ -48,6 +48,7 @@ router.get('/', (_req, res) => {
 
   res.json({
     status: 'healthy',
+    engine: 'sn2_f_',
     uptime: `${hours}h ${minutes}m ${seconds}s`,
     timestamp: new Date().toISOString(),
   });
@@ -87,6 +88,7 @@ router.get('/detailed', async (_req, res) => {
 
   res.json({
     status: integrity.overall ? 'healthy' : 'degraded',
+    engine: 'sn2_f_',
     uptime: {
       ms: uptimeMs,
       human: `${Math.floor(uptimeMs / (1000 * 60 * 60))}h ${Math.floor((uptimeMs % (1000 * 60 * 60)) / (1000 * 60))}m ${Math.floor((uptimeMs % (1000 * 60)) / 1000)}s`,
@@ -103,6 +105,7 @@ router.get('/detailed', async (_req, res) => {
       version: process.version,
       platform: process.platform,
       arch: process.arch,
+      engine: 'sn2_f_',
     },
     timestamp: new Date().toISOString(),
   });

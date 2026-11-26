@@ -256,7 +256,7 @@ function RoomDetail({ room, onRefresh }) {
                   }}
                 >
                   {(room.adultos || 1) + (room.ninos || 0)} persona
-                  {room.adultos + room.ninos > 1 ? 's' : ''}
+                  {(room.adultos || 1) + (room.ninos || 0) > 1 ? 's' : ''}
                   <span
                     style={{
                       fontSize: '13px',

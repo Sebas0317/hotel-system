@@ -1,7 +1,7 @@
 export function Card({ className = '', children, ...props }) {
   return (
     <div
-      className={`rounded-lg border border-gray-200 bg-white shadow-sm ${className}`.trim()}
+      className={`rounded-xl border border-[#E6E2D8] bg-white shadow-[0_1px_2px_rgba(24,24,21,0.04)] ${className}`.trim()}
       {...props}
     >
       {children}
@@ -12,7 +12,7 @@ export function Card({ className = '', children, ...props }) {
 export function CardHeader({ className = '', children, ...props }) {
   return (
     <div
-      className={`flex flex-col space-y-1.5 p-6 ${className}`.trim()}
+      className={`flex flex-col space-y-1.5 p-5 sm:p-6 ${className}`.trim()}
       {...props}
     >
       {children}
@@ -23,7 +23,7 @@ export function CardHeader({ className = '', children, ...props }) {
 export function CardTitle({ className = '', children, ...props }) {
   return (
     <h3
-      className={`text-lg font-semibold leading-none tracking-tight text-gray-900 ${className}`.trim()}
+      className={`text-base font-semibold leading-none tracking-tight text-[#1C1F1D] ${className}`.trim()}
       {...props}
     >
       {children}
@@ -33,7 +33,7 @@ export function CardTitle({ className = '', children, ...props }) {
 
 export function CardDescription({ className = '', children, ...props }) {
   return (
-    <p className={`text-sm text-gray-500 ${className}`.trim()} {...props}>
+    <p className={`text-sm text-[#5E645F] ${className}`.trim()} {...props}>
       {children}
     </p>
   );
@@ -41,7 +41,7 @@ export function CardDescription({ className = '', children, ...props }) {
 
 export function CardContent({ className = '', children, ...props }) {
   return (
-    <div className={`p-6 pt-0 ${className}`.trim()} {...props}>
+    <div className={`p-5 sm:p-6 pt-0 ${className}`.trim()} {...props}>
       {children}
     </div>
   );
@@ -50,7 +50,7 @@ export function CardContent({ className = '', children, ...props }) {
 export function CardFooter({ className = '', children, ...props }) {
   return (
     <div
-      className={`flex items-center p-6 pt-0 ${className}`.trim()}
+      className={`flex items-center p-5 sm:p-6 pt-0 ${className}`.trim()}
       {...props}
     >
       {children}

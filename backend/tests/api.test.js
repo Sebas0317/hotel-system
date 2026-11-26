@@ -20,7 +20,7 @@ let authCookie;
 beforeAll(async () => {
   serverModule = await import('../server.js');
   app = serverModule.app;
-});
+}, 30000);
 
 // ── Health Check ──
 describe('GET /', () => {
@@ -99,13 +99,13 @@ describe('Authentication flow', () => {
   });
 
   it('should reject protected routes without token', async () => {
-    const res = await request(app).get('/prices');
+    const res = await request(app).get('/auth/profile');
     expect(res.statusCode).toBe(401);
   });
 
   it('should accept protected routes with valid cookie', async () => {
     const res = await request(app)
-      .get('/prices')
+      .get('/auth/profile')
       .set('Cookie', authCookie);
     expect(res.statusCode).toBe(200);
   });

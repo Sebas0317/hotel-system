@@ -1,225 +1,243 @@
-# EcoBosque Hotel Management System
+<div align="center">
 
-[![Node.js](https://img.shields.io/badge/Node.js-20.x-green)](https://nodejs.org)
-[![Express](https://img.shields.io/badge/Express-5.x-white)](https://expressjs.com)
-[![React](https://img.shields.io/badge/React-19.x-blue)](https://react.dev)
-[![Vite](https://img.shields.io/badge/Vite-8.x-purple)](https://vitejs.dev)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.x-38bdf8)](https://tailwindcss.com)
-[![License](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
+# EcoBosque PMS
 
-A production-grade full-stack hotel management system built for **El Bosque Hotel Boutique** in Doradal, Colombia. Designed from the ground up to solve the real operational challenges that small-to-medium hotels face every day.
+**Open-source, self-hostable Hotel Property Management System (PMS) & Boutique Guest Portal.**
+
+*Built with Node.js, Express 5, React 19, Vite 8, and Tailwind CSS — zero database required to start, cloud-ready with Upstash Redis.*
+
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Vercel-1F3D2B?logo=vercel&logoColor=white)](https://hotel-system-2c6g.vercel.app)
+[![CI](https://github.com/Sebas0317/hotel-system/actions/workflows/ci.yml/badge.svg)](https://github.com/Sebas0317/hotel-system/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-2D5A3D.svg)](LICENSE)
+[![Node.js](https://img.shields.io/badge/Node.js-20%2B-2D5A3D.svg)](https://nodejs.org)
+[![React](https://img.shields.io/badge/React-19-3B6285.svg)](https://react.dev)
+[![Express](https://img.shields.io/badge/Express-5-1C1F1D.svg)](https://expressjs.com)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-9A7443.svg)](CONTRIBUTING.md)
+
+**[Live Demo](https://hotel-system-2c6g.vercel.app)** · [Quick Start](#-quick-start) · [Architecture](#-architecture) · [Features](#-features) · [Security](#-security-first-design) · [API](#-api-overview) · [Roadmap](#-roadmap)
+
+</div>
 
 ---
 
-## The Problems We Solve
+## Why EcoBosque PMS?
 
-### 1. Paper-Based Chaos
-Most small hotels still run on paper ledgers, WhatsApp messages, and sticky notes. Check-ins are slow, reservations get double-booked, and guest information is lost. **We digitize the entire workflow** — from reservation to check-out — with a real-time interface that any staff member can use.
+Independent and boutique hotels are usually stuck between two bad options: **paper ledgers + spreadsheets** or **$300+/month legacy SaaS PMS platforms** locked behind proprietary contracts.
 
-### 2. Disconnected Operations
-The front desk doesn't talk to the restaurant, the restaurant doesn't talk to accounting. Charges from the bar, room service, and restaurant are tracked separately — or not at all. **Our consumption tracking system** unifies every guest charge under one room ledger, visible instantly at check-out time.
+**EcoBosque PMS** was engineered in production for **El Bosque Hotel Boutique** (Doradal, Colombia) to give small and mid-sized hotels a clean, fast, security-hardened operating system they fully own:
 
-### 3. Security Vulnerabilities
-Hotels generate simple PINs (like room numbers), store passwords in plaintext, and leave admin panels exposed. **We built security from day one:**
-- Cryptographically random 4-digit PINs via `crypto.randomFillSync`
-- JWT-based authentication with httpOnly cookies
-- bcrypt password hashing
-- Two-factor authentication support
-- Rate limiting at 5 tiers (global, auth, read, write, PIN)
-- reCAPTCHA integration
-- CSRF protection and security headers (Helmet)
-- Input sanitization against XSS
-- Audit logging of every security event
+- **Runs in 60 seconds with zero external DB** — Atomic file-locked JSON persistence out of the box, with a drop-in **Upstash Redis** adapter for serverless/Vercel production deployments.
+- **Calm, boutique hospitality UI** — Warm editorial typography (`Gilda Display` + `Barlow`), high-contrast operational room boards, and tabular financial figures designed for 8-hour front-desk shifts.
+- **Unified Room Ledger** — Front desk, restaurant, bar, and spa consumptions flow into one live folio with automatic Colombian **COP + 19% IVA** invoicing, PDF receipts, and Excel accounting exports.
+- **Guest Self-Service via Cryptographic PIN** — Every check-in issues a 6-digit rejection-sampled PIN (`crypto.randomFillSync`) verified in constant time (`crypto.timingSafeEqual`), letting guests review charges and request check-out without creating an account.
+- **Production Security & Automated QA** — httpOnly JWT cookies, RBAC, optional 2FA, 5-tier rate limiting, recursive prototype-safe XSS sanitization, Semgrep SAST, Knip dead-code checks, and [Alibaba Open Code Review (`ocr`)](https://github.com/alibaba/open-code-review).
 
-### 4. No Real-Time Visibility
-A hotel manager shouldn't have to walk the halls to know which rooms are occupied, which need cleaning, and who's checking out today. **Our real-time dashboard** shows every room's status at a glance, with WebSocket-powered live updates as events happen.
+> 🇪🇸 **¿Hablas español?** EcoBosque PMS es un sistema completo de gestión hotelera open-source pensado para hoteles boutique en Latinoamérica (soporte nativo para pesos colombianos COP, IVA 19%, cabañas, mascotas y facturación en PDF/Excel).
 
-### 5. Revenue Leakage
-Without structured pricing and consumption tracking, hotels lose money on unrecorded charges, forgotten mini-bar items, and incorrect billing. **Our system** enforces pricing rules, tallies all consumptions automatically, and generates accurate check-out invoices with IVA (Colombian tax) included.
+---
 
-### 6. Fragile Data
-A crashed browser or corrupted file can mean lost guest data. **We built a resilient data layer** with atomic writes, file locking for concurrent access, automated backups with retention policies, and optional Redis persistence for production deployments.
+## Architecture
 
-### 7. No Useful Reports
-Spreadsheet reports are tedious to create and easy to fake. **Our accounting module** generates real-time revenue summaries and exports professional Excel reports with a single click.
+```mermaid
+flowchart LR
+    subgraph Clients["Frontend (React 19 + Vite 8 + Tailwind)"]
+        PMS["Front Desk PMS\nRooms · Check-in · POS · Accounting"]
+        Guest["Guest PIN Portal\nLive Folio · Self Check-out"]
+        Public["Public Showcase\n/landing Boutique Site"]
+    end
+
+    subgraph API["Backend API (Node 20 + Express 5 + ws)"]
+        Sec["Security Middleware\nHelmet · CORS · 5-Tier Rate Limit\nPrototype-Safe Sanitizer · httpOnly JWT"]
+        Ctrl["Domain Controllers\nRooms · Consumos · Reservas\nAuth/2FA · Accounting · Audit"]
+        WS["WebSocket Hub\nLive Room & Charge Sync"]
+    end
+
+    subgraph Storage["Hybrid Persistence Layer"]
+        JSON["Atomic JSON Store\nWrite Queues + Auto Backups"]
+        Redis["Upstash Redis\nServerless / Cloud Mode"]
+    end
+
+    PMS & Guest & Public --> Sec --> Ctrl
+    Ctrl --> WS -. real-time .-> PMS
+    Ctrl --> JSON
+    Ctrl -. optional .-> Redis
+```
 
 ---
 
 ## Features
 
-### Front Desk & Operations
-- **Room Grid** — Visual overview of all rooms with color-coded status (available, reserved, occupied, cleaning, maintenance)
-- **Check-In Wizard** — Step-by-step guest registration with room selection, guest info, and PIN generation
-- **Check-Out Engine** — Automatic total calculation (room nights + consumptions + IVA), payment registration, invoice printing
-- **Consumption Logging** — Add restaurant, bar, and service charges to any occupied room in seconds
-- **Reservation Calendar** — View and manage upcoming bookings with date filtering
-- **Status Management** — Change room states (cleaning, maintenance, available) with audit trail
-
-### Administration
-- **Dashboard** — Occupancy stats, revenue overview, room distribution charts
-- **Price Management** — Configure room rates by type and product prices by category
-- **User Management** — Role-based access (admin, owner, operator) with full CRUD
-- **Security Dashboard** — Login logs, security events, active sessions, IP tracking
-- **Audit History** — Paginated log of all system actions with user attribution
-- **Accounting Reports** — Revenue summaries and Excel export
-- **2FA Configuration** — Per-user two-factor authentication enforcement
-
-### Guest-Facing
-- **PIN-Gated Access** — Guests view their balance and consumption history with their room PIN
-- **Self Check-Out** — Request check-out from the room terminal
-- **Printable Invoice** — Professional PDF invoice via jsPDF
-
-### Public Website
-- **Hotel Landing Page** — Room showcase, hero slider, booking form, amenities display
-- **Responsive Design** — Fully mobile-optimized with Tailwind CSS
+| Module | Capabilities |
+|---|---|
+| **Front Desk & Room Grid** | Floor & cabin grouping, status filters (`disponible`, `reservada`, `ocupada`, `limpieza`, `mantenimiento`, `fuera_servicio`), grid/list views, side-drawer room inspection, live WebSocket sync |
+| **Check-In & Check-Out Engine** | Full guest + companion + pet registration, 6-digit crypto PIN issuance, automatic nightly rate + consumption + 19% IVA calculation, cash/card/transfer settlement, consumption archiving per stay |
+| **Unified POS Consumptions** | Categorized catalog (`Restaurante`, `Bar`, `Servicios`) with live editable pricing, TOCTOU room-state verification, instant ledger aggregation |
+| **Guest PIN Portal** | Passwordless guest access via room number + 6-digit PIN, itemized consumption summary, self-service check-out request with real-time front-desk notification |
+| **Administration & Analytics** | Real-time KPI dashboard, interactive occupancy & revenue charts, dynamic rate/product pricing editor, Excel accounting export, paginated audit trail |
+| **Access Control & Security** | Role-based permissions (`owner`, `admin`, `operator`, `analyst`, `cliente`), email 2FA, password recovery with httpOnly reset tokens, login IP history & CSV export |
+| **Public Hotel Showcase** | Built-in responsive landing page (`/landing`) with room gallery, amenities, and direct booking showcase |
 
 ---
 
-## Tech Stack
-
-| Layer | Technology |
-|-------|-----------|
-| **Backend** | Node.js 20+, Express 5 |
-| **Frontend** | React 19, Vite 8, React Router 7 |
-| **Styling** | Tailwind CSS 3, Framer Motion |
-| **Data** | JSON files (dev), Upstash Redis (prod) |
-| **Auth** | JWT, bcryptjs, httpOnly cookies |
-| **Real-Time** | WebSocket (`ws`) |
-| **Validation** | Zod, express-validator |
-| **Logging** | Pino (structured JSON) |
-| **Testing** | Vitest, Supertest, Playwright |
-| **Security** | Helmet, CORS, CSRF, rate limiting, reCAPTCHA, 2FA |
-| **CI/Tools** | Biome, Lighthouse CI, ai-review-pipeline, semgrep, knip |
-
----
-
-## Project Structure
-
-```
-hotel-system/
-├── backend/                  # Express REST API (port 3001)
-│   ├── src/
-│   │   ├── controllers/     # Business logic
-│   │   ├── data/            # Persistence layer (JSON/Redis)
-│   │   ├── middleware/       # Auth, validation, security, error handling
-│   │   ├── routes/          # API route definitions
-│   │   └── utils/           # ID generator, PIN generator, logger, backup, etc.
-│   ├── server.js            # Entry point
-│   ├── rooms.json           # Room data
-│   ├── consumos.json        # Consumption records
-│   └── prices.json          # Room rates & product prices
-│
-├── frontend/                # React + Vite SPA (port 5173)
-│   ├── src/
-│   │   ├── components/      # UI screens & shared components
-│   │   ├── ecoweb/          # Public hotel landing page (TS)
-│   │   ├── hooks/           # Custom React hooks
-│   │   ├── services/        # API client
-│   │   ├── constants/       # Product lists, room config, helpers
-│   │   └── utils/           # Currency formatting, PDF generation, etc.
-│   └── vite.config.js       # Dev proxy to backend
-│
-├── ai/                      # AI agent context & skills
-├── scripts/                 # Seed scripts
-└── docs/                    # Design docs, best practices
-```
-
----
-
-## Getting Started
+## Quick Start
 
 ### Prerequisites
-- Node.js 18+
-- npm
 
-### Installation
+- **Node.js** `>= 20.0.0`
+- **npm** `>= 10.0.0`
+
+### 1. Clone & Configure
 
 ```bash
 git clone https://github.com/Sebas0317/hotel-system.git
 cd hotel-system
 
-cd backend
-npm install
-
-cd ../frontend
-npm install
+# Create your local backend environment file
+cp backend/.env.example backend/.env
 ```
 
-### Running
-
-Start **both** servers in separate terminals:
+Generate a strong `JWT_SECRET` and paste it into `backend/.env`:
 
 ```bash
-# Terminal 1 — Backend (port 3001)
-cd backend
-npm run dev
-
-# Terminal 2 — Frontend (port 5173)
-cd frontend
-npm run dev
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
-Open [http://localhost:5173](http://localhost:5173) in your browser.
+### 2. Install Dependencies
 
-### Default Credentials
-
-Configure `backend/.env`:
-
-```env
-ADMIN_PASSWORD=ecobosque2024
-JWT_SECRET=your-secret-key
-JWT_EXPIRES_IN=8h
+```bash
+npm --prefix backend install
+npm --prefix frontend install
 ```
+
+### 3. Run Both Servers
+
+Open two terminals (or run in parallel):
+
+```bash
+# Terminal 1 — REST & WebSocket API (http://localhost:3001)
+npm run dev:backend
+
+# Terminal 2 — React + Vite Frontend (http://localhost:5173)
+npm run dev:frontend
+```
+
+- **PMS & Guest Portal**: [http://localhost:5173](http://localhost:5173)
+- **Public Boutique Website**: [http://localhost:5173/landing](http://localhost:5173/landing)
+- **Swagger / OpenAPI Docs**: [http://localhost:3001/api-docs](http://localhost:3001/api-docs)
+- **Health Diagnostics**: [http://localhost:3001/health/detailed](http://localhost:3001/health/detailed)
+
+---
+
+## Security-First Design
+
+Security is built into the request pipeline rather than bolted on afterward:
+
+- **Authentication**: Signed HS256 JWTs stored exclusively in `httpOnly`, `SameSite=Strict` cookies (never `localStorage`), bcrypt cost-12 password hashing, email-verified 2FA & password recovery.
+- **Guest PIN Hardening**: 6-digit PINs generated via rejection sampling over `crypto.randomFillSync`, compared via `crypto.timingSafeEqual`, with exponential backoff lockout per IP/room.
+- **Request Defense**: Helmet CSP/HSTS/XSS headers, strict CORS allowlist, 5-tier rate limiters (`global`, `auth`, `login`, `write`, `pin`), request timeouts, and recursive null-prototype XSS + Prototype Pollution sanitization.
+- **Observability**: Structured Pino JSON logs with automatic redaction of `authorization`, `password`, `token`, and `pin` fields, plus an immutable security event audit log.
+
+See [SECURITY.md](SECURITY.md) for our vulnerability disclosure policy.
 
 ---
 
 ## API Overview
 
-| Route | Module | Description |
-|-------|--------|-------------|
-| `GET /rooms` | Rooms | List all rooms with status |
-| `POST /rooms/checkin` | Rooms | Register guest check-in |
-| `POST /rooms/:id/checkout` | Rooms | Process check-out & invoice |
-| `POST /consumos` | Consumos | Log a consumption charge |
-| `GET /consumos/:roomId` | Consumos | Get room consumption history |
-| `POST /auth/login` | Auth | Admin login (JWT) |
-| `PUT /prices` | Prices | Update room rates & products |
-| `GET /accounting/summary` | Accounting | Revenue summary |
-| `GET /accounting/export` | Accounting | Download Excel report |
+All endpoints are served under `/v1/*` (with unversioned aliases for backward compatibility). Full interactive documentation is available at `/api-docs`.
 
-Full Swagger docs at `/api-docs` when the server is running.
-
----
-
-## Data Model
-
-### Room States
-`disponible` → `reservada` → `ocupada` → `limpieza` / `mantenimiento` → `disponible`
-
-### Key Entities
-- **Room** — ID, number, type, capacity, floor, status, guest info, PIN, check-in/out timestamps
-- **Consumption** — ID, room ID, description, category (restaurant/bar/services), price (COP), timestamp
-- **Reservation** — ID, room ID, guest details, check-in/out dates, status
-- **User** — ID, username, role, hashed password, 2FA status, login logs
+| Method & Route | Auth | Purpose |
+|---|---|---|
+| `GET /v1/rooms` | Optional | List rooms (PINs stripped for non-staff) |
+| `POST /v1/rooms/checkin` | Staff JWT | Register guest check-in & issue 6-digit PIN |
+| `POST /v1/rooms/validar` | Public (Rate-limited) | Validate guest room PIN & issue `roomToken` |
+| `POST /v1/rooms/:id/checkout` | Staff JWT | Calculate folio + IVA, settle payment & archive charges |
+| `POST /v1/rooms/:id/solicitar-checkout` | Guest `roomToken` | Submit guest self-checkout request |
+| `POST /v1/consumos` | Staff JWT | Log restaurant, bar, or spa consumption |
+| `GET /v1/consumos/:roomId` | Staff or `roomToken` | Fetch active stay consumptions |
+| `PUT /v1/prices` | Admin JWT | Update room tariffs & product catalog |
+| `GET /v1/accounting/export` | Admin JWT | Download Excel financial report |
+| `GET /v1/health/detailed` | Public | Uptime, memory, and JSON integrity diagnostics |
 
 ---
 
-## Security Features
+## Testing & Automated Code Quality
 
-- JWT tokens in httpOnly cookies (not localStorage)
-- bcrypt password hashing
-- Rate limiting: 100 req/min global, 10 req/min auth, 5 req/min PIN attempts
-- Google reCAPTCHA v2 on login
-- TOTP-based two-factor authentication
-- Helmet security headers (CSP, HSTS, X-Frame-Options, etc.)
-- CSRF token validation
-- Input sanitization (XSS prevention)
-- Sensitive file access blocking
-- Request timeouts
-- Full security audit log
+EcoBosque enforces a zero-bloat quality gate locally and in GitHub Actions:
+
+```bash
+# Run backend (29 Vitest + Supertest specs) & frontend (28 Vitest specs)
+npm test
+
+# Lint & production build check
+npm run lint
+npm run build
+
+# Automated Code Review with Alibaba Open Code Review (https://github.com/alibaba/open-code-review)
+npm install -g @alibaba-group/open-code-review
+ocr doctor
+npm run ocr:review     # Review uncommitted/staged changes
+npm run ocr:scan       # Full repository review scan
+
+# Security SAST & dead code analysis
+semgrep --config=auto . --skip-unknown-extensions
+npx knip --no-gitignore
+```
+
+---
+
+## Project Structure
+
+```text
+hotel-system/
+├── backend/                  # Express 5 REST + WebSocket API (CommonJS)
+│   ├── src/
+│   │   ├── controllers/      # Rooms, consumos, auth, reservas, accounting, users
+│   │   ├── data/             # Atomic JSON store + Upstash Redis persistence
+│   │   ├── middleware/       # JWT auth, RBAC, rate limiters, prototype-safe sanitizer
+│   │   ├── routes/           # Versioned Express routers
+│   │   └── utils/            # Crypto PIN/ID generators, Pino logger, backups, auditor
+│   ├── tests/                # Vitest + Supertest integration suite
+│   └── server.js             # Entry point (test-safe guarded listen)
+├── frontend/                 # React 19 + Vite 8 + Tailwind CSS (ESM)
+│   ├── src/
+│   │   ├── components/       # PMS views, guest PIN portal, auth screens, UI primitives
+│   │   ├── ecoweb/           # Public hotel showcase website
+│   │   ├── hooks/            # Data fetching, WebSocket sync, session timeout
+│   │   ├── services/         # Normalized API client
+│   │   └── utils/            # COP currency formatting, checkout calculator, PDF export
+├── api/                      # Vercel serverless adapter
+├── scripts/                  # Loop Engineering & repository utilities
+└── .github/                  # CI workflows, Issue & PR templates
+```
+
+---
+
+## Roadmap
+
+We are evolving EcoBosque from a single-property boutique PMS into a modular open-source Hospitality SaaS:
+
+- [x] Core Front Desk PMS, Room Grid, Check-in/Check-out & POS Consumptions
+- [x] 6-digit Cryptographic Guest PIN Portal & Self Check-out
+- [x] Hybrid JSON / Upstash Redis Persistence & Automated Backups
+- [x] Boutique Hospitality UI Redesign & Automated CI/SAST/OCR Pipeline
+- [ ] **Multi-Tenant Property Support** (isolated property workspaces & branding)
+- [ ] **Online Payment Gateways** (Stripe & Wompi checkout links for deposits)
+- [ ] **Docker Compose** one-command self-hosting stack
+- [ ] **Multi-Currency & i18n** (EN / ES / PT localization & configurable tax rules)
+- [ ] **Channel Manager Webhooks** (Booking.com / Airbnb iCal sync)
+
+Have an idea or want to help build one of these? Open a [Feature Request](https://github.com/Sebas0317/hotel-system/issues/new?template=feature_request.yml)!
+
+---
+
+## Contributing
+
+Contributions, bug reports, and design improvements are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) and our [Code of Conduct](CODE_OF_CONDUCT.md) before opening a Pull Request.
+
+If you find this project useful for your hotel, portfolio, or open-source work, consider giving it a **Star** ⭐ — it helps other developers and hoteliers discover it!
 
 ---
 
 ## License
 
-MIT
+Released under the [MIT License](LICENSE).

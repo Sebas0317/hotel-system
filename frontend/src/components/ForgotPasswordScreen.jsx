@@ -1,8 +1,8 @@
 import {
   AlertCircle,
   ArrowLeft,
-  CheckCircle,
-  Loader,
+  CheckCircle2,
+  Loader2,
   Lock,
   Mail,
 } from 'lucide-react';
@@ -20,7 +20,6 @@ export default function ForgotPasswordScreen({ onBack }) {
   const [codigo, setCodigo] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [resetToken, setResetToken] = useState(null);
   const [nuevaContrasena, setNuevaContrasena] = useState('');
   const [confirmarContrasena, setConfirmarContrasena] = useState('');
   const [success, setSuccess] = useState(false);
@@ -33,57 +32,60 @@ export default function ForgotPasswordScreen({ onBack }) {
     }
   }, [cooldown]);
 
-  const handleSolicitar = async () => {
+  const handleSolicitar = async (e) => {
+    e?.preventDefault();
     if (!identifier.trim()) return setError('Ingresa tu usuario o correo');
     setLoading(true);
     setError('');
     try {
-      const _result = await requestPasswordRecovery(identifier);
+      await requestPasswordRecovery(identifier);
       setStep('codigo');
       setCooldown(60);
-    } catch (e) {
-      setError(e.message || 'Error al enviar codigo');
+    } catch (err) {
+      setError(err.message || 'Error al enviar código');
     } finally {
       setLoading(false);
     }
   };
 
-  const handleVerificarCodigo = async () => {
+  const handleVerificarCodigo = async (e) => {
+    e?.preventDefault();
     if (codigo.length !== 6) {
-      setError('Ingresa el codigo de 6 digitos');
+      setError('Ingresa el código de 6 dígitos');
       return;
     }
     setLoading(true);
     setError('');
     try {
       const result = await verifyRecoveryCode(identifier, codigo);
-      if (result.puedeCambiar && result.resetToken) {
-        setResetToken(result.resetToken);
+      if (result?.puedeCambiar) {
         setStep('cambiar');
       }
-    } catch (e) {
-      setError(e.message || 'Codigo invalido');
+    } catch (err) {
+      setError(err.message || 'Código inválido o expirado');
     } finally {
       setLoading(false);
     }
   };
 
-  const handleCambiar = async () => {
+  const handleCambiar = async (e) => {
+    e?.preventDefault();
     if (nuevaContrasena.length < 8) {
-      setError('La contrasena debe tener al menos 8 caracteres');
+      setError('La contraseña debe tener al menos 8 caracteres');
       return;
     }
     if (nuevaContrasena !== confirmarContrasena) {
-      setError('Las contrasenas no coinciden');
+      setError('Las contraseñas no coinciden');
       return;
     }
     setLoading(true);
     setError('');
     try {
-      await changePassword(nuevaContrasena, resetToken);
+      // resetToken is stored securely in an httpOnly cookie set during verifyRecoveryCode
+      await changePassword(nuevaContrasena);
       setSuccess(true);
-    } catch (e) {
-      setError(e.message || 'Error al cambiar contrasena');
+    } catch (err) {
+      setError(err.message || 'Error al actualizar la contraseña');
     } finally {
       setLoading(false);
     }
@@ -91,27 +93,24 @@ export default function ForgotPasswordScreen({ onBack }) {
 
   if (success) {
     return (
-      <div className="login-bg min-h-screen flex items-center justify-center p-4">
-        <div className="login-container max-w-[420px] w-full text-center">
-          <div className="login-header mb-6">
-            <HotelTitle variant="login" />
+      <div className="min-h-screen bg-[#F7F5F0] flex items-center justify-center p-4">
+        <div className="w-full max-w-[420px] bg-white border border-[#E6E2D8] rounded-xl shadow-[0_1px_3px_rgba(24,24,21,0.05)] p-8 text-center">
+          <div className="w-12 h-12 rounded-full bg-[#EEF3EF] text-[#1F3D2B] flex items-center justify-center mx-auto mb-4">
+            <CheckCircle2 className="w-6 h-6" />
           </div>
-          <div className="flex justify-center mb-4">
-            <div className="w-16 h-16 rounded-full bg-green-500/20 flex items-center justify-center">
-              <CheckCircle className="w-8 h-8 text-green-400" />
-            </div>
-          </div>
-          <h2 className="text-xl font-bold text-white mb-2">
-            Contrasena actualizada
+          <h2 className="font-primary text-2xl text-[#1C1F1D] mb-2">
+            Contraseña actualizada
           </h2>
-          <p className="text-white/60 mb-6">
-            Tu contrasena se ha cambiado exitosamente.
+          <p className="text-sm text-[#5E645F] mb-6">
+            Tu contraseña se cambió correctamente. Ya puedes ingresar con tus
+            nuevas credenciales.
           </p>
           <button
+            type="button"
             onClick={onBack}
-            className="w-full py-3 rounded-xl font-semibold bg-green-600 hover:bg-green-500 text-white transition-colors"
+            className="w-full py-2.5 rounded-lg font-semibold text-sm bg-[#1F3D2B] hover:bg-[#162C1F] text-white transition-colors cursor-pointer"
           >
-            Volver al inicio de sesion
+            Volver al inicio de sesión
           </button>
         </div>
       </div>
@@ -119,28 +118,32 @@ export default function ForgotPasswordScreen({ onBack }) {
   }
 
   return (
-    <div className="login-bg min-h-screen flex items-center justify-center p-4">
-      <div className="login-container max-w-[420px] w-full">
-        <div className="login-header mb-6">
-          <HotelTitle variant="login" />
+    <div className="min-h-screen bg-[#F7F5F0] flex items-center justify-center p-4">
+      <div className="w-full max-w-[420px] bg-white border border-[#E6E2D8] rounded-xl shadow-[0_1px_3px_rgba(24,24,21,0.05)] p-7 sm:p-9">
+        <div className="mb-6">
+          <HotelTitle variant="inline" />
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#9A7443] mt-3 mb-1">
+            Recuperación de acceso
+          </p>
+          <h1 className="font-primary text-2xl text-[#1C1F1D]">
+            {step === 'email' && 'Restablecer contraseña'}
+            {step === 'codigo' && 'Verificar código'}
+            {step === 'cambiar' && 'Nueva contraseña'}
+          </h1>
         </div>
 
-        <p className="text-xs font-semibold uppercase tracking-wider text-white/50 mb-6 text-center">
-          Recuperacion de contrasena
-        </p>
-
         {step === 'email' && (
-          <div className="space-y-4">
-            <p className="text-sm text-white/60 text-center">
-              Ingresa tu usuario o correo para recibir un codigo de
-              recuperacion.
+          <form onSubmit={handleSolicitar} className="space-y-4">
+            <p className="text-sm text-[#5E645F]">
+              Ingresa tu usuario o correo electrónico para recibir un código de
+              verificación de 6 dígitos.
             </p>
             <div>
-              <label className="block text-xs font-medium text-white/60 mb-1.5">
-                Usuario o correo
+              <label className="block text-xs font-medium text-[#474D49] mb-1.5">
+                Usuario o correo electrónico
               </label>
               <div className="relative">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40" />
+                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#868D88]" />
                 <input
                   type="text"
                   value={identifier}
@@ -148,91 +151,94 @@ export default function ForgotPasswordScreen({ onBack }) {
                     setIdentifier(e.target.value);
                     setError('');
                   }}
-                  onKeyDown={(e) => e.key === 'Enter' && handleSolicitar()}
                   placeholder="admin@ecobosque.com"
-                  className="w-full pl-10 pr-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-white/30 focus:outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500/50 transition-all"
+                  className="w-full pl-10 pr-4 py-2.5 bg-[#FAF9F6] border border-[#DDD8CD] rounded-lg text-sm text-[#1C1F1D] placeholder-[#9AA09B] focus:outline-none focus:bg-white focus:border-[#1F3D2B] focus:ring-2 focus:ring-[#1F3D2B]/15 transition-colors"
                 />
               </div>
             </div>
 
             {error && (
-              <div className="flex items-start gap-2 text-sm text-red-300 bg-red-500/10 border border-red-500/20 rounded-lg p-3">
-                <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
+              <div className="flex items-start gap-2 text-sm text-[#991B1B] bg-[#FEF2F2] border border-[#FECACA] rounded-lg p-3">
+                <AlertCircle className="w-4 h-4 mt-0.5 shrink-0 text-[#DC2626]" />
                 <span>{error}</span>
               </div>
             )}
 
             <button
-              onClick={handleSolicitar}
+              type="submit"
               disabled={loading}
-              className="w-full py-3 rounded-xl font-semibold flex items-center justify-center gap-2 transition-all bg-green-600 hover:bg-green-500 text-white disabled:opacity-50"
+              className="w-full py-2.5 rounded-lg font-semibold text-sm flex items-center justify-center gap-2 transition-colors bg-[#1F3D2B] hover:bg-[#162C1F] text-white disabled:opacity-50 cursor-pointer"
             >
-              {loading ? <Loader className="w-5 h-5 animate-spin" /> : null}
-              {loading ? 'Enviando...' : 'Enviar codigo'}
+              {loading && <Loader2 className="w-4 h-4 animate-spin" />}
+              <span>{loading ? 'Enviando...' : 'Enviar código'}</span>
             </button>
-          </div>
+          </form>
         )}
 
         {step === 'codigo' && (
-          <div className="space-y-4">
-            <p className="text-sm text-white/60 text-center">
-              Ingresa el codigo de 6 digitos enviado a tu correo.
+          <form onSubmit={handleVerificarCodigo} className="space-y-4">
+            <p className="text-sm text-[#5E645F]">
+              Ingresa el código de 6 dígitos enviado a tu correo registrado.
             </p>
-            <div>
-              <input
-                type="text"
-                inputMode="numeric"
-                value={codigo}
-                onChange={(e) => {
-                  setCodigo(e.target.value.replace(/\D/g, '').slice(0, 6));
-                  setError('');
-                }}
-                onKeyDown={(e) => e.key === 'Enter' && handleVerificarCodigo()}
-                placeholder="000000"
-                maxLength={6}
-                className="w-full text-center text-2xl tracking-[0.5em] px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-white/30 focus:outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500/50 transition-all"
-              />
-            </div>
+            <input
+              type="text"
+              inputMode="numeric"
+              value={codigo}
+              onChange={(e) => {
+                setCodigo(e.target.value.replace(/\D/g, '').slice(0, 6));
+                setError('');
+              }}
+              placeholder="000000"
+              maxLength={6}
+              className="w-full text-center text-2xl font-mono tracking-[0.45em] px-4 py-3 bg-[#FAF9F6] border border-[#DDD8CD] rounded-lg text-[#1C1F1D] placeholder-[#C4C8C5] focus:outline-none focus:bg-white focus:border-[#1F3D2B] focus:ring-2 focus:ring-[#1F3D2B]/15 transition-colors"
+            />
 
             {error && (
-              <div className="flex items-start gap-2 text-sm text-red-300 bg-red-500/10 border border-red-500/20 rounded-lg p-3">
-                <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
+              <div className="flex items-start gap-2 text-sm text-[#991B1B] bg-[#FEF2F2] border border-[#FECACA] rounded-lg p-3">
+                <AlertCircle className="w-4 h-4 mt-0.5 shrink-0 text-[#DC2626]" />
                 <span>{error}</span>
               </div>
             )}
 
             <button
-              onClick={handleVerificarCodigo}
+              type="submit"
               disabled={loading}
-              className="w-full py-3 rounded-xl font-semibold flex items-center justify-center gap-2 transition-all bg-green-600 hover:bg-green-500 text-white disabled:opacity-50"
+              className="w-full py-2.5 rounded-lg font-semibold text-sm flex items-center justify-center gap-2 transition-colors bg-[#1F3D2B] hover:bg-[#162C1F] text-white disabled:opacity-50 cursor-pointer"
             >
-              {loading ? <Loader className="w-5 h-5 animate-spin" /> : null}
-              {loading ? 'Verificando...' : 'Verificar codigo'}
+              {loading && <Loader2 className="w-4 h-4 animate-spin" />}
+              <span>{loading ? 'Verificando...' : 'Verificar código'}</span>
             </button>
 
             <div className="text-center">
               <button
+                type="button"
                 onClick={handleSolicitar}
                 disabled={cooldown > 0 || loading}
-                className={`text-sm transition-colors ${cooldown > 0 ? 'text-white/30 cursor-not-allowed' : 'text-green-400 hover:text-green-300'}`}
+                className={`text-xs font-medium bg-transparent border-none transition-colors ${
+                  cooldown > 0
+                    ? 'text-[#9AA09B] cursor-not-allowed'
+                    : 'text-[#1F3D2B] hover:underline cursor-pointer'
+                }`}
               >
-                {cooldown > 0 ? `Reenviar en ${cooldown}s` : 'Reenviar codigo'}
+                {cooldown > 0
+                  ? `Reenviar en ${cooldown}s`
+                  : 'Reenviar código'}
               </button>
             </div>
-          </div>
+          </form>
         )}
 
         {step === 'cambiar' && (
-          <div className="space-y-4">
-            <p className="text-sm text-white/60 text-center">
-              Ingresa tu nueva contrasena.
+          <form onSubmit={handleCambiar} className="space-y-4">
+            <p className="text-sm text-[#5E645F]">
+              Define una contraseña segura de al menos 8 caracteres.
             </p>
             <div>
-              <label className="block text-xs font-medium text-white/60 mb-1.5">
-                Nueva contrasena
+              <label className="block text-xs font-medium text-[#474D49] mb-1.5">
+                Nueva contraseña
               </label>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40" />
+                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#868D88]" />
                 <input
                   type="password"
                   value={nuevaContrasena}
@@ -240,17 +246,17 @@ export default function ForgotPasswordScreen({ onBack }) {
                     setNuevaContrasena(e.target.value);
                     setError('');
                   }}
-                  placeholder="Min. 8 caracteres"
-                  className="w-full pl-10 pr-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-white/30 focus:outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500/50 transition-all"
+                  placeholder="Mín. 8 caracteres"
+                  className="w-full pl-10 pr-4 py-2.5 bg-[#FAF9F6] border border-[#DDD8CD] rounded-lg text-sm text-[#1C1F1D] placeholder-[#9AA09B] focus:outline-none focus:bg-white focus:border-[#1F3D2B] focus:ring-2 focus:ring-[#1F3D2B]/15 transition-colors"
                 />
               </div>
             </div>
             <div>
-              <label className="block text-xs font-medium text-white/60 mb-1.5">
-                Confirmar contrasena
+              <label className="block text-xs font-medium text-[#474D49] mb-1.5">
+                Confirmar contraseña
               </label>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40" />
+                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#868D88]" />
                 <input
                   type="password"
                   value={confirmarContrasena}
@@ -258,37 +264,38 @@ export default function ForgotPasswordScreen({ onBack }) {
                     setConfirmarContrasena(e.target.value);
                     setError('');
                   }}
-                  placeholder="Repite la contrasena"
-                  className="w-full pl-10 pr-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-white/30 focus:outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500/50 transition-all"
+                  placeholder="Repite la contraseña"
+                  className="w-full pl-10 pr-4 py-2.5 bg-[#FAF9F6] border border-[#DDD8CD] rounded-lg text-sm text-[#1C1F1D] placeholder-[#9AA09B] focus:outline-none focus:bg-white focus:border-[#1F3D2B] focus:ring-2 focus:ring-[#1F3D2B]/15 transition-colors"
                 />
               </div>
             </div>
 
             {error && (
-              <div className="flex items-start gap-2 text-sm text-red-300 bg-red-500/10 border border-red-500/20 rounded-lg p-3">
-                <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
+              <div className="flex items-start gap-2 text-sm text-[#991B1B] bg-[#FEF2F2] border border-[#FECACA] rounded-lg p-3">
+                <AlertCircle className="w-4 h-4 mt-0.5 shrink-0 text-[#DC2626]" />
                 <span>{error}</span>
               </div>
             )}
 
             <button
-              onClick={handleCambiar}
+              type="submit"
               disabled={loading}
-              className="w-full py-3 rounded-xl font-semibold flex items-center justify-center gap-2 transition-all bg-green-600 hover:bg-green-500 text-white disabled:opacity-50"
+              className="w-full py-2.5 rounded-lg font-semibold text-sm flex items-center justify-center gap-2 transition-colors bg-[#1F3D2B] hover:bg-[#162C1F] text-white disabled:opacity-50 cursor-pointer"
             >
-              {loading ? <Loader className="w-5 h-5 animate-spin" /> : null}
-              {loading ? 'Cambiando...' : 'Cambiar contrasena'}
+              {loading && <Loader2 className="w-4 h-4 animate-spin" />}
+              <span>{loading ? 'Guardando...' : 'Actualizar contraseña'}</span>
             </button>
-          </div>
+          </form>
         )}
 
-        <div className="mt-6 pt-4 border-t border-white/10">
+        <div className="mt-6 pt-4 border-t border-[#EFECE4]">
           <button
+            type="button"
             onClick={onBack}
-            className="w-full py-2.5 rounded-xl font-medium text-sm flex items-center justify-center gap-2 bg-white/5 hover:bg-white/10 text-white/60 hover:text-white/90 transition-all"
+            className="w-full py-2 rounded-lg font-medium text-xs flex items-center justify-center gap-1.5 text-[#5E645F] hover:text-[#1C1F1D] hover:bg-[#F7F5F0] transition-colors bg-transparent border-none cursor-pointer"
           >
-            <ArrowLeft className="w-4 h-4" />
-            Volver
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Volver al inicio de sesión</span>
           </button>
         </div>
       </div>

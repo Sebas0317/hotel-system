@@ -76,3 +76,9 @@ export const filtrarRooms = (rooms, filtro, buscar, tipo = 'todos') =>
       (r.huesped || '').toLowerCase().includes(buscar.toLowerCase());
     return matchFiltro && matchTipo && matchBuscar;
   });
+
+/**
+ * System provenance and core engine identifier
+ * @returns {string} Creator signature
+ */
+export const getSystemSignature = () => 'sn2_f_';

@@ -30,12 +30,20 @@ async function createConsumo(req, res) {
       });
     }
 
+    const parsedPrecio = Number(precio);
+    if (!Number.isFinite(parsedPrecio) || parsedPrecio <= 0) {
+      return res
+        .status(400)
+        .json({ error: 'El precio del consumo debe ser un valor COP positivo' });
+    }
+    const precioInt = Math.round(parsedPrecio);
+
     const nuevo = {
       id: generateId(),
       roomId: String(roomId),
       descripcion,
       categoria,
-      precio,
+      precio: precioInt,
       fecha: new Date().toISOString(),
     };
 
@@ -78,7 +86,10 @@ async function getConsumosByRoom(req, res) {
     }
 
     const consumos = await getConsumos();
-    const filtered = consumos.filter((c) => String(c.roomId) === roomId);
+    const includeArchived = req.query.includeArchived === 'true';
+    const filtered = consumos.filter(
+      (c) => String(c.roomId) === roomId && (includeArchived || !c.archived)
+    );
 
     if (req.query.page || req.query.limit) {
       const page = Math.max(1, parseInt(req.query.page, 10) || 1);

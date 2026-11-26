@@ -1,0 +1,40 @@
+name: Bug Report
+description: Report a defect or unexpected behavior in EcoBosque PMS
+title: "[Bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the bug clearly and concisely.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Go to '...'
+        2. Click on '...'
+        3. See error '...'
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected Area
+      options:
+        - Frontend (PMS Admin)
+        - Frontend (Guest PIN Portal)
+        - Frontend (Public Landing)
+        - Backend API
+        - Security / Auth
+        - CI / Deployment
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant Logs or Screenshots
+      description: Paste any console errors, API responses, or screenshots.
