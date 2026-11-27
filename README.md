@@ -238,6 +238,7 @@ If you find this project useful for your hotel, portfolio, or open-source work, 
 
 ---
 
-## License
+## Author & License
 
+Created by **Juan Sebastián Sandoval** ([@Sebas0317](https://github.com/Sebas0317)) — Bogotá, Colombia.  
 Released under the [MIT License](LICENSE).

@@ -48,3 +48,15 @@ package-lock.json
 .env*
 !.env.example
 !backend/.env.example
+
+# Local tooling, AI agents, reports & debug outputs
+.vercel/
+.agents/
+.continue/
+.qwen/
+.ai-pipeline.json
+AGENTS.md
+curl_response.txt
+lighthouse-reports/
+loop-budget.json
+loop-state.json
